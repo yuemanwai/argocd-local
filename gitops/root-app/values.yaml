@@ -2,9 +2,13 @@
 spec:
   source:
     repoURL: https://github.com/yuemanwai/argocd-local.git
+  argocdNamespace: argocd
   destination:
     server: https://kubernetes.default.svc
+    namespace: default
+  sync:
+    createNamespace: true
 
 env:
-  # local | prod
+  # local | prod | ocp
   stage: local

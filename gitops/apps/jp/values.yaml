@@ -170,6 +170,7 @@ job:
 # Pod Disruption Budget
 # ================================================================
 podDisruptionBudget:
+  enabled: true
   minAvailable: 1
 # ================================================================
 # Database Settings
@@ -177,6 +178,9 @@ podDisruptionBudget:
 database:
   # External database host (used when localdb.enabled=false)
   host: ""
+  injectAppCredentials: false
+  # Empty = image default. OCP overlay sets a subdirectory for SCC volumes.
+  pgData: ""
   # PostgreSQL image configuration
   image:
     repository: postgres
@@ -202,6 +206,9 @@ database:
     enabled: true
     accessMode: ReadWriteOnce
     size: 1Gi
+    storageClassName: ""
+  podSecurityContext: {}
+  securityContext: {}
 # Runtime environment variables (used mainly for production integrations)
 env:
   awsSecretName: ""
@@ -257,6 +264,14 @@ dashboard:
 # Ingress Settings
 # ================================================================
 # This block is for setting up the ingress for more information can be found here: https://kubernetes.io/docs/concepts/services-networking/ingress/
+route:
+  enabled: false
+  host: ""
+  annotations: {}
+  tls:
+    enabled: true
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
 ingress:
   enabled: false
   className: ""

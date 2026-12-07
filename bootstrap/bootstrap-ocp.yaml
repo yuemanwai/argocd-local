@@ -1,0 +1,31 @@
+# OpenShift GitOps Application for jp.
+# Pre-req: project ashley-testing exists; OpenShift GitOps installed;
+# this file is pushed to GitHub (Argo pulls remote, not your laptop).
+# Images are public Quay — no pull secret.
+# Apply: oc apply -f bootstrap/bootstrap-ocp.yaml
+# If GitOps is not in openshift-gitops, change metadata.namespace only.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: my-app
+  namespace: openshift-gitops
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/yuemanwai/argocd-local.git
+    targetRevision: HEAD
+    path: gitops/apps/jp
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-ocp.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ashley-testing
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+      - PruneLast=true

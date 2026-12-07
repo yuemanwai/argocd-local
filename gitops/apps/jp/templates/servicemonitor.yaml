@@ -1,13 +1,19 @@
 {{- if .Values.serviceMonitor.enabled }}
+{{- $smNs := .Values.serviceMonitor.namespace | default "monitoring" }}
+{{- if .Values.serviceMonitor.inReleaseNamespace }}
+{{- $smNs = .Release.Namespace }}
+{{- end }}
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: {{ include "jp.fullname" . }}
-  namespace: monitoring
+  namespace: {{ $smNs }}
   labels:
     {{- include "jp.labels" . | nindent 4 }}
-    {{- with .Values.serviceMonitor.additionalLabels }}
-    {{- toYaml . | nindent 4 }}
+    {{- range $k, $v := .Values.serviceMonitor.additionalLabels }}
+    {{- if $v }}
+    {{ $k }}: {{ $v }}
+    {{- end }}
     {{- end }}
 spec:
   jobLabel: {{ .Chart.Name }}

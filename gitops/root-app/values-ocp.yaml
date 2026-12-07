@@ -1,0 +1,13 @@
+# Overlay for company OpenShift / OpenShift Local. App of Apps reads values.yaml first.
+# Child Applications live in OpenShift GitOps. Workload goes to existing project
+# ashley-testing. If ArgoCD is in another ns, change argocdNamespace here and in
+# bootstrap/bootstrap-ocp.yaml together.
+spec:
+  argocdNamespace: openshift-gitops
+  destination:
+    namespace: ashley-testing
+  sync:
+    createNamespace: false
+
+env:
+  stage: ocp

@@ -1,0 +1,70 @@
+# OCP overlay on values.yaml. Cluster has no Argo Rollouts / KEDA.
+# Deploy into existing project ashley-testing (Project Admin cannot create NS).
+#   helm upgrade --install jp gitops/apps/jp -n ashley-testing \
+#     -f gitops/apps/jp/values.yaml -f gitops/apps/jp/values-ocp.yaml
+# Do not pass --create-namespace.
+# ServiceMonitor lives in the app namespace (CMO user-workload).
+# Requires enableUserWorkload: true; project must not set
+# openshift.io/user-monitoring: "false".
+
+replicaCount: 1
+
+# Public Quay (local stays docker.io). Change org/host if needed.
+image:
+  repository: quay.io/yuemanwai/fyp-jp
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+rollout:
+  enabled: false
+
+keda:
+  enabled: false
+
+podDisruptionBudget:
+  enabled: false
+
+serviceMonitor:
+  enabled: true
+  inReleaseNamespace: true
+  additionalLabels:
+    release: ""
+
+dashboard:
+  enabled: false
+
+localdb:
+  enabled: true
+
+# restricted-v2 SCC. Mirror official postgres (POSTGRES_* env), not sclorg/RHEL.
+database:
+  image:
+    repository: quay.io/yuemanwai/postgres
+    tag: "16-bookworm"
+    pullPolicy: IfNotPresent
+  injectAppCredentials: true
+  pgData: "/var/lib/postgresql/data/pgdata"
+  persistence:
+    enabled: true
+    accessMode: ReadWriteOnce
+    size: 1Gi
+    storageClassName: ""
+  podSecurityContext:
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    runAsNonRoot: true
+
+route:
+  enabled: true
+  host: ""
+  tls:
+    enabled: true
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

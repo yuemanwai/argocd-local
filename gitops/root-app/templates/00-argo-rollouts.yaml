@@ -1,9 +1,11 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/argoproj/argo-cd/master/manifests/crds/application-crd.yaml
+{{- $stage := default "local" .Values.env.stage }}
+{{- if ne $stage "ocp" }}
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: argo-rollouts
-  namespace: argocd
+  namespace: {{ .Values.spec.argocdNamespace | default "argocd" }}
   finalizers:
     - resources-finalizer.argocd.argoproj.io
   annotations:
@@ -34,3 +36,4 @@ spec:
       - CreateNamespace=true
       - ServerSideApply=true
       - PruneLast=true
+{{- end }}

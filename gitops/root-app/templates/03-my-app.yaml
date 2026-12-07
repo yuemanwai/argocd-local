@@ -3,7 +3,7 @@ apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: my-app
-  namespace: argocd
+  namespace: {{ .Values.spec.argocdNamespace | default "argocd" }}
   finalizers:
     - resources-finalizer.argocd.argoproj.io
   annotations:
@@ -17,7 +17,6 @@ spec:
       jsonPointers:
         - /spec/replicas
   {{- $stage := default "local" .Values.env.stage }}
-  {{- $useProdValues := eq $stage "prod" }}
   project: default
   source:
     repoURL: {{ .Values.spec.source.repoURL }}
@@ -26,19 +25,23 @@ spec:
     helm:
       valueFiles:
         - values.yaml
-        {{- if $useProdValues }}
+        {{- if eq $stage "prod" }}
         - values-prod.yaml
+        {{- else if eq $stage "ocp" }}
+        - values-ocp.yaml
         {{- end }}
 
   destination:
     server: {{ .Values.spec.destination.server }}
-    namespace: default
+    namespace: {{ .Values.spec.destination.namespace | default "default" }}
 
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
+      {{- if .Values.spec.sync.createNamespace }}
       - CreateNamespace=true
+      {{- end }}
       - ServerSideApply=true
       - PruneLast=true

@@ -12,11 +12,11 @@ This repository contains the Kubernetes manifests, Helm values, ArgoCD Applicati
 
 Application deployment and platform services are managed through a dedicated app-of-apps structure under `gitops/`, while bootstrap resources and helper scripts live in `bootstrap/` and the repository root.
 
-Although the repository name is still `argocd-local`, it now covers both local and AWS-style production setups. The name was kept unchanged because other repositories and CI/GitOps paths are sensitive to repository names and folder structure.
+Although the repository name is still `argocd-local`, it now covers local, AWS-style production, and company OpenShift. The name was kept unchanged because other repositories and CI/GitOps paths are sensitive to repository names and folder structure.
 
 The repository was intentionally designed to separate infrastructure provisioning (Terraform), platform operations (GitOps), and application development (Flask) into independent repositories following separation-of-concerns principles.
 
-The environment is controlled from `gitops/root-app/values.yaml` through `env.stage`, which switches the root app between `local` and `prod` values.
+The environment is controlled from `gitops/root-app` through `env.stage`: `local`, `prod`, or `ocp`. Default remains `local`. OpenShift uses `-f gitops/root-app/values-ocp.yaml` (or `bootstrap/bootstrap-ocp.yaml`) so the default file is not overwritten.
 
 The design follows GitOps principles where Git acts as the single source of truth for Kubernetes operations.
 
@@ -42,8 +42,8 @@ The design follows GitOps principles where Git acts as the single source of trut
 * Local GitOps control plane managed from `gitops/root-app`
 * Observability stack deployed as separate ArgoCD Applications
 * Progressive delivery enabled through Argo Rollouts blue-green strategy
-* Single repository supporting both local and production environments through environment-specific Helm values
-* Production-style and local configuration split through Helm values
+* Single repository supporting local, production, and OpenShift through `env.stage` and Helm overlays
+* Per-environment overlays: `values.yaml`, `values-prod.yaml`, `values-ocp.yaml`
 * Helper scripts for setup, port-forwarding, and cleanup
 
 See the [Argo Rollouts workflow](docs/ROLLOUTS_WORKFLOW.md) for current preview,
@@ -78,8 +78,8 @@ Key objectives included:
 ### Application Layer
 
 * Japanese Academy Flask web app
-* Local and production values files
-* Rollout-based deployment strategy
+* Local, production, and OpenShift values overlays
+* Rollout-based deployment on local/prod; plain Deployment on OpenShift
 * Database and secret configuration
 
 ### Observability Layer
@@ -106,6 +106,11 @@ Key objectives included:
 #### For local and prod
 * `bootstrap/` resources
 
+#### For OpenShift (`env.stage: ocp`)
+* `gitops/apps/jp/values-ocp.yaml` and `gitops/root-app/values-ocp.yaml`
+* `bootstrap/bootstrap-ocp.yaml`
+* Existing project `ashley-testing` (no `CreateNamespace`)
+
 ---
 
 ## Security Highlights
@@ -124,7 +129,7 @@ Detailed local repository and application secret commands are documented in [Sec
 
 ### Environment Separation
 
-Local and production-style settings are separated through values files such as `values.yaml` and `values-prod.yaml`.
+Local, production, and OpenShift settings are separated through `values.yaml`, `values-prod.yaml`, and `values-ocp.yaml`. Root-app `env.stage` selects which overlay and which platform apps to install.
 
 ---
 

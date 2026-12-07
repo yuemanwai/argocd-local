@@ -21,15 +21,28 @@ spec:
         {{- include "jp.labels" . | nindent 8 }}
         component: database
     spec:
+      {{- with .Values.database.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
       - image: "{{ .Values.database.image.repository }}:{{ .Values.database.image.tag }}"
         imagePullPolicy: {{ .Values.database.image.pullPolicy }}
         name: postgres
+        {{- with .Values.database.securityContext }}
+        securityContext:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
         envFrom:
         - secretRef:
             name: {{ include "jp.fullname" . }}-db
         - configMapRef:
             name: {{ include "jp.fullname" . }}-db
+        {{- if .Values.database.pgData }}
+        env:
+        - name: PGDATA
+          value: {{ .Values.database.pgData | quote }}
+        {{- end }}
         {{- with .Values.database.resources }}
         resources:
           {{- toYaml . | nindent 10 }}
@@ -40,6 +53,11 @@ spec:
         volumeMounts:
         - name: postgres-data
           mountPath: /var/lib/postgresql/data
+      {{- if not .Values.database.persistence.enabled }}
+      volumes:
+      - name: postgres-data
+        emptyDir: {}
+      {{- end }}
   {{- if .Values.database.persistence.enabled }}
   volumeClaimTemplates:
   - apiVersion: v1
@@ -48,6 +66,9 @@ spec:
       name: postgres-data
     spec:
       accessModes: [ {{ .Values.database.persistence.accessMode | quote }} ]
+      {{- with .Values.database.persistence.storageClassName }}
+      storageClassName: {{ . | quote }}
+      {{- end }}
       resources:
         requests:
           storage: {{ .Values.database.persistence.size }}
