@@ -12,6 +12,7 @@ replicaCount: 1
 # Public Quay (local stays docker.io). Change org/host if needed.
 image:
   repository: quay.io/yuemanwai/fyp-jp
+  tag: 278eb4c
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
